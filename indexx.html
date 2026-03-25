@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hogwarts: Jefe Final Legendario</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Cinzel',serif;background:black;color:white;overflow:hidden;text-align:center;}
+canvas{position:fixed;top:0;left:0;z-index:-1;}
+h1{color:gold;text-shadow:0 0 30px gold;}
+#boss{color:red;font-size:1.5em;}
+button,input{padding:10px;border-radius:10px;border:none;margin:10px;}
+button{background:gold;cursor:pointer;}
+#spell{font-size:2em;color:cyan;margin:20px;}
+.effect{position:absolute;font-size:3em;opacity:0;transition:0.5s;}
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<h1>⚔️ JEFE FINAL LEGENDARIO ⚔️</h1>
+<p id="boss">💀 Señor Oscuro - Vida: <span id="bossLife">100</span></p>
+<p id="phase">Fase 1</p>
+
+<div id="spell"></div>
+<input id="input" placeholder="Escribe el hechizo">
+<br>
+<button onclick="attack()">Atacar</button>
+<button onclick="ultimate()">⚡ Ultimate</button>
+
+<div>
+🏆 <span id="points">0</span> | ❤️ <span id="lives">3</span>
+</div>
+
+<div id="effect" class="effect">✨</div>
+
+<script>
+// fondo
+const c=document.getElementById('bg');const ctx=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+let stars=Array.from({length:150},()=>({x:Math.random()*c.width,y:Math.random()*c.height}));
+function draw(){ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='white';stars.forEach(s=>{s.y+=0.6;if(s.y>c.height)s.y=0;ctx.fillRect(s.x,s.y,2,2);});requestAnimationFrame(draw);}draw();
+
+let spells=["expelliarmus","stupefy","protego"];
+let current="";
+let points=0;
+let lives=3;
+let bossLife=100;
+let phase=1;
+
+function newSpell(){current=spells[Math.floor(Math.random()*spells.length)];document.getElementById('spell').innerText=shuffle(current);} 
+function shuffle(w){return w.split('').sort(()=>0.5-Math.random()).join('');}
+
+function showEffect(symbol){let e=document.getElementById('effect');e.innerText=symbol;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,500);} 
+
+function attack(){
+let val=document.getElementById('input').value;
+if(val===current){
+let dmg=Math.floor(Math.random()*10)+5;
+bossLife-=dmg;
+points+=10;
+showEffect('⚡');
+}else{
+lives--;
+showEffect('💥');
+}
+update();
+newSpell();
+}
+
+function ultimate(){
+if(points>=50){
+bossLife-=25;
+points-=50;
+showEffect('🔥');
+update();
+}else{
+alert('Necesitas 50 puntos');
+}
+}
+
+function update(){
+document.getElementById('points').innerText=points;
+document.getElementById('lives').innerText=lives;
+document.getElementById('bossLife').innerText=bossLife;
+
+if(bossLife<=50 && phase===1){phase=2;document.getElementById('phase').innerText='Fase 2 ⚠️';alert('El jefe se vuelve más fuerte');}
+
+if(phase===2){spells.push('crucio');}
+
+if(lives<=0){alert('💀 Derrota total');location.reload();}
+if(bossLife<=0){alert('🏆 VICTORIA LEGENDARIA');location.reload();}
+}
+
+newSpell();
+</script>
+
+</body>
+</html>
